@@ -1,0 +1,89 @@
+﻿@model LibraryManagementSystemMVC.Models.BookCategory
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>Редагування категорії</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+    <style>
+/*         body {
+            background-color: #f1f8e9;
+            font-family: 'Segoe UI', sans-serif;
+        } */
+
+        body {
+            background-image: url('/images/screen.jpg');
+            background-size: cover; /* обязательно для растяжения фона */
+            background-position: center;
+            background-repeat: no-repeat;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 700px;
+        }
+
+        .card-header {
+            background-color: #8bc34a;
+            color: #fff;
+            font-weight: 600;
+            font-size: 1.25rem;
+        }
+
+        .form-label {
+            font-weight: 500;
+        }
+
+        .btn-success {
+            background-color: #8bc34a;
+            border-color: #689f38;
+        }
+
+            .btn-success:hover {
+                background-color: #558b2f;
+                border-color: #33691e;
+            }
+
+        .btn-outline-secondary:hover {
+            background-color: #eeeeee;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="bi bi-pencil-square"></i> Редагування жанра книги</h4>
+            </div>
+            <div class="card-body">
+                <form asp-action="Edit">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    <input type="hidden" asp-for="BookCategoryId" />
+
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label"><i class="bi bi-bookmark-fill"></i> Жанр книги</label>
+                        <input asp-for="Name" class="form-control" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label"><i class="bi bi-card-text"></i> Опис</label>
+                        <input asp-for="Description" class="form-control" />
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+
+                    <div class="d-flex">
+                        <button type="submit" class="btn btn-warning ms-auto">
+                            <i class="bi bi-save"></i> Зберегти
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

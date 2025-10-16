@@ -1,0 +1,116 @@
+﻿@model LibraryManagementSystemMVC.Models.BookLoan
+@{
+    ViewData["Title"] = "Додати книгу";
+}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+    <style>
+        body {
+            background-image: url('/images/screen.jpg');
+            background-size: cover; /* обязательно для растяжения фона */
+            background-position: center;
+            background-repeat: no-repeat;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 700px;
+        }
+
+        .card-header {
+            background-color: #8bc34a;
+            color: #fff;
+            font-weight: 600;
+            font-size: 1.25rem;
+        }
+
+        .form-label {
+            font-weight: 500;
+        }
+
+        .btn-success {
+            background-color: #8bc34a;
+            border-color: #689f38;
+        }
+
+            .btn-success:hover {
+                background-color: #558b2f;
+                border-color: #33691e;
+            }
+
+        .btn-outline-secondary:hover {
+            background-color: #eeeeee;
+        }
+
+        button.disabled {
+            pointer-events: none;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <main class="container mt-5">
+        <section class="card shadow-sm">
+            <header class="card-header">
+                <h4 class="mb-0"><i class="bi bi-book-half me-2"></i> Обрати книгу для читання</h4>
+            </header>
+            <div class="card-body">
+                <form asp-action="Create" method="post" class="row g-3">
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <div class="col-md-6">
+                            <label asp-for="UserId" class="form-label">Користувач</label>
+                            <select asp-for="UserId" class="form-select" asp-items="ViewBag.Users">
+                                <option value="">-- Оберіть користувача --</option>
+                            </select>
+                            <span asp-validation-for="UserId" class="text-danger"></span>
+                        </div>
+                    }
+                    else
+                    {
+                        <input type="hidden" asp-for="UserId" value="@ViewBag.CurrentUserId" />
+                    }
+
+                    <div class="col-md-6">
+                        <label asp-for="BookId" class="form-label">Книга</label>
+                        <select asp-for="BookId" class="form-select" asp-items="ViewBag.Books">
+                            <option value="">-- Оберіть книгу --</option>
+                        </select>
+                        <span asp-validation-for="BookId" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="LoanDate" class="form-label">Дата видачі</label>
+                        <input asp-for="LoanDate" class="form-control" type="date" />
+                        <span asp-validation-for="LoanDate" class="text-danger"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <button type="submit"
+                                asp-controller="Notification"
+                                asp-action="RequestNotification"
+                                class="btn btn-outline-secondary text-dark @( (ViewBag.IsBookTaken as bool?) == true ? "" : "disabled")">
+                            <i class="bi bi-bell"></i> Повідомлення про наявність
+                        </button>
+
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-save"></i> Зберегти
+                        </button>
+                    </div>              
+                </form>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
+
+
+

@@ -1,0 +1,227 @@
+﻿@model LibraryManagementSystemMVC.ViewModels.UserProfileViewModel
+
+<style>
+    body {
+        background: #f9fbe7;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .table {
+        table-layout: fixed;
+    }
+
+        .table th {
+            background-color: wheat;
+            color: #5d4037;
+            font-weight: 600;
+            padding: 0.4rem 0.6rem; /* уменьшенные отступы */
+        }
+
+        .table td {
+            vertical-align: middle;
+            padding: 0.4rem 0.6rem; /* уменьшенные отступы */
+        }
+
+    .table-hover tbody tr:hover {
+        background-color: #fffde7;
+    }
+
+    .btn-action {
+        padding: 4px 6px;
+        font-size: 0.85rem;
+    }
+
+        .btn-action i {
+            margin-right: 2px;
+        }
+
+    .header-bar {
+        background-color: #f0f4c3;
+        border-radius: 12px;
+        padding: 16px;
+    }
+
+        .header-bar h4 {
+            color: #827717;
+            font-weight: 600;
+        }
+
+    .btn-outline-warning:hover {
+        background-color: #fff8e1;
+    }
+
+    .action-column {
+        width: 150px;
+        max-width: 150px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-align: center;
+    }
+
+    .badge-glow {
+        background-color: #28a745;
+        color: #fff;
+        box-shadow: 0 0 8px #28a745;
+        animation: pulse 1.5s infinite;
+        width: 120px; /* фиксированная ширина */
+        text-align: center; /* выравнивание текста */
+        display: inline-block; /* чтобы ширина применялась корректно */
+        border-radius: 0.25rem; /* Скругление углов */
+    }
+
+    .badge-glow-secondary {
+        background-color: #6c757d; /* Цвет как у bg-secondary */
+        color: #fff; /* Белый текст */
+        box-shadow: 0 0 8px #6c757d; /* Светящийся эффект */
+        animation: pulse 1.5s infinite; /* Анимация пульсации */
+        width: 120px; /* Фиксированная ширина */
+        text-align: center; /* Центрирование текста */
+        display: inline-block; /* Строчно-блочный элемент */
+        border-radius: 0.25rem; /* Скругление углов */
+    }
+</style>
+<!-- Активні книги -->
+<h4 class="mb-3">📖 Книги, що читаються</h4>
+
+@if (Model.ActiveLoans.Any())
+{
+    <div class="card-body p-0">
+        <table style="table-layout: fixed;" class="table table-bordered mb-0">
+            <thead class="table-success">
+                <tr>
+                    <th style="width:200px;" class="text-center">Назва</th>
+                    <th style="width:200px;" class="text-center">Автор</th>
+                    <th style="width:130px;" class="text-center">Дата видачі</th>
+                    <th style="width:130px;" class="text-center">Термін повернення</th>
+                    <th style="width:120px;" class="text-center">Статус</th>
+                    <th style="width:100px;" class="text-center">Дія</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var loan in Model.ActiveLoans)
+                {
+                    var isOverdue = loan.DueDate < DateTime.Now;
+                    var dueStyle = isOverdue
+                    ? "background-color:#f8d7da; color:#721c24; font-weight:bold;"
+                    : "background-color:#fff3cd; color:#856404; font-weight:bold;";
+
+                    <tr>
+                        <td style="width:200px;">@loan.Book.Title</td>
+                        <td style="width:200px;">@loan.Book.Author?.Name</td>
+                        <td style="width:130px;" class="text-center">@(loan.LoanDate?.ToShortDateString() ?? "—")</td>
+                        <td style="@dueStyle width:130px;" class="text-center">@loan.DueDate?.ToShortDateString()</td>
+                        <td style="width:120px;" class="fw-bold text-center">
+                            @if (loan.Status == "Повернено")
+                            {
+                                <span class="text-success">@loan.Status</span>
+                            }
+                            else if (loan.Status == "Прострочено")
+                            {
+                                <span class="text-danger">@loan.Status</span>
+                            }
+                            else
+                            {
+                                <span class="text-warning">@loan.Status</span>
+                            }
+                        </td>
+                        <td style="width:100px;" class="text-center">
+                            <a asp-controller="BookLoans" asp-action="Return" asp-route-id="@loan.LoanId" class="btn btn-sm btn-outline-success">
+                                Повернути
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <p class="text-muted">Книги відсутні</p>
+}
+
+<h4 class="mt-5 mb-3">✅ Повернені книги</h4>
+
+@if (Model.ReturnedLoans.Any())
+{
+    <div class="card-body p-0">
+        <table style="table-layout: fixed;" class="table table-bordered mb-0">
+            <thead class="table-success">
+                <tr>
+                    <th style="width:200px;" class="text-center">Назва</th>
+                    <th style="width:200px;" class="text-center">Автор</th>
+                    <th style="width:130px;" class="text-center">Дата видачі</th>
+                    <th style="width:130px;" class="text-center">Дата повернення</th>
+                    <th style="width:100px;" class="text-center">Дія</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var loan in Model.ReturnedLoans)
+                {
+                    <tr>
+                        <td style="width:200px;">@loan.Book.Title</td>
+                        <td style="width:200px;">@loan.Book.Author?.Name</td>
+                        <td class="text-center" style="width:130px;">@(loan.LoanDate?.ToShortDateString() ?? "—")</td>
+                        <td class="text-center" style="width:130px;">@loan.ReturnDate?.ToShortDateString()</td>
+                        <td style="width:100px;" class="text-center">
+                            <a asp-controller="BookLoans" asp-action="Delete" asp-route-id="@loan.LoanId" class="btn btn-outline-danger btn-sm">
+                                Видалити
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <p class="text-muted">Книги відсутні</p>
+}
+
+<h4>📚 Заброньовані книги</h4>
+@if (Model.Reservations.Any())
+{
+    <table style="table-layout: fixed;" class="table table-bordered table-hover">
+        <thead class="table-light">
+            <tr>
+                <th class="text-center" style="width:200px;">Назва</th>
+                <th class="text-center" style="width:200px;">Автор</th>
+                <th class="text-center" style="width:130px;">Дата бронювання</th>
+                <th class="text-center" style="width:130px;">Термін дії</th>
+                <th class="text-center" style="width:120px;">Статус</th>
+                <th style="width:100px;" class="text-center">Дія</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var res in Model.Reservations)
+            {
+                <tr>
+                    <td style="width:200px;">@res.Book.Title</td>
+                    <td style="width:200px;">@res.Book.Author?.Name</td>
+                    <td class="text-center" style="width:130px;">@res.ReservedAt.ToShortDateString()</td>
+                    <td class="text-center" style="width:130px;">@res.ExpirationDate?.ToShortDateString()</td>
+                    <td class="text-center" style="width:120px;">
+                        @if (res.IsActive && res.ExpirationDate >= DateTime.Now)
+                        {
+                            <span class="badge-glow">Активна</span>
+                        }
+                        else
+                        {
+                            <span class="badge-glow-secondary">Завершена</span>
+                        }
+                    </td>
+                    <td style="width:100px;" class="text-center">
+                        <a asp-controller="BookReservations" asp-action="Delete" asp-route-id="@res.BookReservId" class="btn btn-outline-danger btn-sm">
+                            🗑️ Видалити
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p class="text-muted">Заброньовані книги відсутні</p>
+}

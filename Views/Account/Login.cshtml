@@ -1,0 +1,213 @@
+﻿@model LibraryManagementSystemMVC.ViewModels.LoginViewModel;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body {         
+            background: #ffeb99;          
+        }   
+
+        .register-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .form-container {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            position: relative; /* Added for loader positioning */
+        }
+
+        .register-logo {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+            .register-logo i {
+                font-size: 3rem;
+                color: #0d6efd;
+            }
+
+        .form-control {
+            padding: 0.75rem 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .btn-register {
+            padding: 0.75rem;
+            font-weight: 600;
+            width: 100%;
+            position: relative; /* For spinner positioning */
+        }
+
+        .password-requirements {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: -0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 1.5rem 0;
+        }
+
+            .divider::before, .divider::after {
+                content: "";
+                flex: 1;
+                border-bottom: 1px solid #dee2e6;
+            }
+
+        .divider-text {
+            padding: 0 1rem;
+            color: #6c757d;
+        }
+
+        /* Loading overlay styles */
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            z-index: 1000;
+            display: none; /* Hidden by default */
+        }
+
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+        }
+
+        /* Button loading state */
+        .btn-loading .spinner-border {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            margin-right: 0.5rem;
+            vertical-align: text-top;
+        }
+
+        .btn-loading .btn-text {
+            display: inline-block;
+        } 
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <div class="form-container">
+            <!-- Loading overlay (hidden by default) -->
+            <div class="loading-overlay">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </div>
+
+            <div class="register-logo">
+                <i class="bi bi-person-plus"></i>
+                <h2 class="mt-2 mb-4">Увійти в обліковий запис</h2>
+            </div>
+
+            <!-- Error Messages -->
+            @*    @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @TempData["ErrorMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            } *@        
+
+            <!-- Validation Summary -->
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <form id="registerForm" asp-action="Login" asp-controller="Account" method="post">
+
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label class="form-label">Ваше ім'я</label>
+                    <input type="text" id="UserName" class="form-control" asp-for="UserName" required />
+                    <span class="text-danger" asp-validation-for="UserName"></span>
+                </div>        
+
+                <div class="mb-3">
+                    <label for="Password" class="form-label">Пароль</label>
+                    <input asp-for="Password" id="Password" type="password" class="form-control" required>
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                    <div class="password-requirements">
+                        <small>Використовуйте 8+ символів, поєднуючи літери, цифри та інші символи</small>
+                    </div>
+                </div>
+                
+                <div class="d-grid mb-3">
+                    <button type="submit" id="submitButton" class="btn btn-primary btn-register">
+                        <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                        <span class="btn-text">Увійти</span>
+                    </button>
+                </div>
+
+                <div class="divider">
+                    <span class="divider-text">або</span>
+                </div>
+
+                <div class="text-center">
+                    <p class="mb-0">
+                        Немає облікового запису?
+                        <a asp-controller="Account" asp-action="Register" class="text-decoration-none">Зареєструйтеся тут</a>
+                    </p>
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary mt-3">
+                        <i class="bi bi-house"></i> Назад
+                    </a>
+                </div>            
+            </form>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Loading script -->
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', function (e) {
+            // Перевірка: якщо форма невалідна - не показуємо спіннер
+            if (!this.checkValidity()) {
+                return; // браузер сам покаже помилки
+            }
+            // Показуємо спіннер та блокуємо кнопку
+            const submitButton = document.getElementById('submitButton');
+            const spinner = submitButton.querySelector('.spinner-border');
+            const buttonText = submitButton.querySelector('.btn-text');
+
+            submitButton.disabled = true;
+            spinner.classList.remove('d-none');
+            buttonText.textContent = 'Увійти до системи...';
+        });
+    </script>
+
+</body>
+</html>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

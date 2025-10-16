@@ -1,0 +1,30 @@
+﻿@model LibraryManagementSystemMVC.Models.BookLoan
+
+<style>
+    body {
+        background-image: url('/images/screen.jpg');
+        background-size: cover; /* обязательно для растяжения фона */
+        background-position: center;
+        background-repeat: no-repeat;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding: 0;
+    }
+</style>
+
+<h2>Підтвердження повернення книги</h2>
+
+<div>
+    <h4>@Model.Book.Title</h4>
+    <p>Користувач: @Model.User.UserName</p>
+    <p>Дата видачі: @(Model.LoanDate?.ToShortDateString() ?? "—")</p>
+</div>
+
+<form asp-action="Return" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="LoanId" />
+ @*    <button type="submit" class="btn btn-warning ms-auto">Повернути книгу</button> *@
+    <button type="submit" class="btn btn-warning ms-auto">
+        <i class="bi bi-save"></i> Повернути книгу
+    </button>
+</form>

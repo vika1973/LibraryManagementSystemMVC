@@ -1,0 +1,76 @@
+﻿@model LibraryManagementSystemMVC.ViewModels.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Панель користувача";
+}
+<style>
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('/images/screen3.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            z-index: -1;
+        }
+</style>
+<div class="container mt-4">
+
+    <nav class="navbar navbar-expand-sm navbar-light border-bottom shadow-sm mb-3" style="background-color: khaki;">
+        <div class="d-flex align-items-center">
+            <ul class="navbar-nav flex-row">
+                <li class="nav-item">
+                    <a class="nav-link fw-bold text-dark" asp-controller="BookLoans" asp-action="Create">📘 Обрати книгу для читання</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link fw-bold text-dark" asp-controller="BookReservations" asp-action="Create">📝 Забронювати книгу</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link fw-bold text-dark" asp-controller="BookReservations" asp-action="History">🕰️ Історія бронювання</a>
+                </li>
+                <li class="nav-item me-3">
+                    <a class="nav-link fw-bold text-dark" asp-controller="Notification" asp-action="MyNotifications">📚 Повідомлення</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+    @*  <h2 class="mb-4">👋 Вітаємо, <span class="text-primary">@Model.UserName</span>!</h2> *@
+    <!-- 🔹 Панель для звичайного користувача -->
+    @if (!Model.IsAdmin ||
+        Model.CurrentUser.ActiveLoans.Any() ||
+        Model.CurrentUser.ReturnedLoans.Any() ||
+        Model.CurrentUser.Reservations.Any())
+    {      
+        <section>
+            <div class="card mb-4 shadow-sm border-0">                           
+                <div class="card-body">
+                    @await Html.PartialAsync("_UserProfilePartial", Model.CurrentUser)
+                </div>
+            </div>
+        </section>
+    }
+
+    <!-- 🔧 Панель для адміністратора -->
+    @if (Model.IsAdmin)
+    {
+        <section>
+            <h3 class="mb-4">🛠 Користувачі системи</h3>
+
+            @foreach (var user in Model.AllUsers)
+            {
+                <div class="card mb-4 shadow-sm border-0">
+                    <div class="card-header bg-secondary text-white">
+                        <strong>@user.UserName</strong>
+                    </div>
+                    <div class="card-body">
+                        @await Html.PartialAsync("_UserProfilePartial", user)
+                    </div>
+                </div>
+            }
+        </section>
+    }
+</div>

@@ -1,0 +1,203 @@
+﻿@model List<LibraryManagementSystemMVC.Models.BookNotification>
+@using LibraryManagementSystemMVC.Models
+
+@{
+    ViewData["Title"] = "📚 Повідомлення";
+    var isAdmin = User.IsInRole("Admin");
+    var grouped = isAdmin
+       ? Model.GroupBy(r => r.User?.UserName).OrderBy(g => g.Key)
+       : Model
+           .Where(r => r.User?.UserName == User.Identity.Name)
+           .GroupBy(r => r.User?.UserName)
+           .OrderBy(g => g.Key);
+}
+
+<style>
+
+    body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: url('/images/screen3.jpg');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        z-index: -1;
+    }
+
+    .table th {
+        background-color: wheat;
+        color: #5d4037;
+        font-weight: 600;
+        padding: 0.4rem 0.6rem; /* уменьшенные отступы */
+    }
+
+    .table td {
+        vertical-align: middle;
+        padding: 0.4rem 0.6rem; /* уменьшенные отступы */
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #fffde7;
+    }
+
+    .table th:nth-child(1),
+    .table td:nth-child(1) {
+        width: 200px; /* ширина колонки "Книга" */
+    }
+
+    .table th:nth-child(2),
+    .table td:nth-child(2) {
+        width: 130px; /* "Дата бронювання" або "Дата запиту" */
+    }
+
+    .table th:nth-child(3),
+    .table td:nth-child(3) {
+        width: 120px; /* "Статус" */
+    }
+
+    .table th:nth-child(4),
+    .table td:nth-child(4) {
+        width: 130px; /* "Доступна з" або "Термін дії" */
+    }
+
+    .table th:nth-child(5),
+    .table td:nth-child(5) {
+        width: 100px; /* "Дії" */
+        text-align: center;
+    }
+
+    .btn-action {
+        padding: 4px 6px;
+        font-size: 0.85rem;
+    }
+
+        .btn-action i {
+            margin-right: 2px;
+        }
+
+    .header-bar {
+        background-color: #f0f4c3;
+        border-radius: 12px;
+        padding: 16px;
+    }
+
+        .header-bar h4 {
+            color: #827717;
+            font-weight: 600;
+        }
+
+    .btn-outline-warning:hover {
+        background-color: #fff8e1;
+    }
+
+    .action-column {
+        width: 150px;
+        max-width: 150px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-align: center;
+    }
+
+    .badge-glow {
+        background-color: #28a745;
+        color: #fff;
+        box-shadow: 0 0 8px #28a745;
+        animation: pulse 1.5s infinite;
+        width: 120px; /* фиксированная ширина */
+        text-align: center; /* выравнивание текста */
+        display: inline-block; /* чтобы ширина применялась корректно */
+        border-radius: 0.25rem; /* Скругление углов */
+    }
+
+    .badge-glow-secondary {
+        background-color: #6c757d; /* Цвет как у bg-secondary */
+        color: #fff; /* Белый текст */
+        box-shadow: 0 0 8px #6c757d; /* Светящийся эффект */
+        animation: pulse 1.5s infinite; /* Анимация пульсации */
+        width: 120px; /* Фиксированная ширина */
+        text-align: center; /* Центрирование текста */
+        display: inline-block; /* Строчно-блочный элемент */
+        border-radius: 0.25rem; /* Скругление углов */
+    }
+</style>
+<h2 class="mb-4">
+    🔔 Повідомлення @if (isAdmin) {
+    <text>користувачів</text>
+        } else
+    {
+        <text>мого облікового запису</text>
+    }
+</h2>
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        @if (isAdmin)
+        {
+            <span>Наразі немає активних повідомлень від користувачів.</span>
+        }
+        else
+        {
+            <span>У вас поки немає активних повідомлень.</span>
+        }
+    </div>
+}
+else
+{
+    @foreach (var group in grouped)
+    {
+        var userName = isAdmin ? group.Key : User.Identity.Name;
+
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-light">
+                <h5 class="mb-0 text-dark">
+                    <i class="bi bi-person-circle me-2"></i> @userName
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-bordered mb-0">
+                    <thead class="table-success">
+                        <tr>
+                            <th class="text-center">Книга</th>
+                            <th class="text-center">Дата запиту</th>
+                            <th class="text-center">Статус</th>
+                            <th class="text-center">Доступна з</th>
+                            <th class="text-end">Дії</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var n in group)
+                        {
+                            <tr>
+                                <td>@n.Book?.Title</td>
+                                <td class="text-center">@n.RequestedAt.ToString("dd.MM.yyyy")</td>
+                                <td class="text-center">
+                                    @if (n.IsAvailable)
+                                    {
+                                        <span class="badge-glow">Доступна</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-glow-secondary">Очікується</span>
+                                    }
+                                </td>
+                                <td class="text-center">@(n.AvailableSince?.ToString("dd.MM.yyyy") ?? "-")</td>
+                                <td class="text-end">
+                                    <form method="post" asp-action="Delete" asp-controller="Notification" asp-route-id="@n.NotificationId"
+                                          onsubmit="return confirm('Ви впевнені, що хочете видалити повідомлення?');">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                                            🗑️ Видалити
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+}

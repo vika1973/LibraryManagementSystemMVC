@@ -1,0 +1,40 @@
+﻿@model List<LibraryManagementSystemMVC.Models.BookReservation>
+
+@{
+    ViewData["Title"] = "Мої бронювання";
+}
+
+<h2>📚 Мої бронювання</h2>
+
+@if (Model.Any())
+{
+    <table class="table table-bordered table-hover">
+        <thead class="table-light">
+            <tr>
+                <th>Назва</th>
+                <th>Автор</th>
+                <th>Дата бронювання</th>
+                <th>Термін дії</th>
+                <th>Статус</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var res in Model)
+            {
+                <tr>
+                    <td>@res.Book.Title</td>
+                    <td>@res.Book.Author?.Name</td>
+                    <td>@res.ReservedAt.ToShortDateString()</td>
+                    <td>@res.ExpirationDate?.ToShortDateString()</td>
+                    <td class="fw-bold @(res.Status == "Активна" ? "text-success" : res.Status == "Прострочено" ? "text-warning" : "text-danger")">
+                        @res.Status
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p class="text-muted">Немає активних бронювань.</p>
+}

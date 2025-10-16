@@ -1,0 +1,126 @@
+﻿@model LibraryManagementSystemMVC.Models.Book
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Редагувати книгу</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+    <style>
+/*         body {
+            background-color: #f1f8e9;
+            font-family: 'Segoe UI', sans-serif;
+        } */
+
+        body {
+            background-image: url('/images/screen.jpg');
+            background-size: cover; /* обязательно для растяжения фона */
+            background-position: center;
+            background-repeat: no-repeat;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 700px;
+        }
+
+        .card-header {
+            background-color: #8bc34a;
+            color: #fff;
+            font-weight: 600;
+            font-size: 1.25rem;
+        }
+
+        .form-label {
+            font-weight: 500;
+        }
+
+        .btn-success {
+            background-color: #8bc34a;
+            border-color: #689f38;
+        }
+
+            .btn-success:hover {
+                background-color: #558b2f;
+                border-color: #33691e;
+            }
+
+        .btn-outline-secondary:hover {
+            background-color: #eeeeee;
+        }
+    </style>
+</head>
+<body>
+    <main class="container mt-4">
+        <section class="card shadow-sm">
+            <header class="card-header">
+                <h4 class="mb-0"><i class="bi bi-pencil-square me-2"></i> Редагувати книгу</h4>
+            </header>
+            <div class="card-body">
+                <form asp-action="Edit" method="post">
+                    <input type="hidden" asp-for="BookId" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Title" class="form-label">Назва книги</label>
+                        <input asp-for="Title" class="form-control" />
+                        <span asp-validation-for="Title" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="AuthorId" class="form-label">Автор</label>
+                        <select asp-for="AuthorId" class="form-select" asp-items="ViewBag.AuthorId"></select>
+                        <span asp-validation-for="AuthorId" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label">Опис</label>
+                        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="PublicationDate" class="form-label">Дата публікації</label>
+                        <input asp-for="PublicationDate" class="form-control" type="date" />
+                        <span asp-validation-for="PublicationDate" class="text-danger"></span>
+                    </div>
+
+                @*     <div class="mb-3">
+                        <label asp-for="CoverImageUrl" class="form-label">Обкладинка (URL)</label>
+                        <input asp-for="CoverImageUrl" class="form-control" placeholder="https://example.com/cover.jpg" />
+                        <span asp-validation-for="CoverImageUrl" class="text-danger"></span>
+                    </div> *@
+
+                    <div class="mb-3">
+                        <label asp-for="Language" class="form-label">Мова</label>
+                        <input asp-for="Language" class="form-control" />
+                        <span asp-validation-for="Language" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="PageCount" class="form-label">Кількість сторінок</label>
+                        <input asp-for="PageCount" class="form-control" />
+                        <span asp-validation-for="PageCount" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="BookCategoryId" class="form-label">Жанр</label>
+                        <select asp-for="BookCategoryId" class="form-select" asp-items="ViewBag.BookCategoryId"></select>
+                        <span asp-validation-for="BookCategoryId" class="text-danger"></span>
+                    </div>
+
+                    <div class="d-flex">
+                        <button type="submit" class="btn btn-warning ms-auto">
+                            <i class="bi bi-save"></i> Зберегти
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

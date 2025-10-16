@@ -1,0 +1,193 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+
+@* @{
+    var userName = HttpContextAccessor.HttpContext?.Session.GetString("UserName");
+} *@
+@{
+    var userName = User.Identity.IsAuthenticated ? User.Identity.Name : null;
+}
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Library</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        /* Improved responsive layout */
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        main {
+            flex: 1;
+            padding-top: 1rem;
+            padding-bottom: 2rem;
+        }
+
+        .navbar {
+            padding: 0.75rem 1rem;
+        }
+
+        .navbar-brand {
+            font-weight: 600;
+            font-size: 1.25rem;
+        }
+
+        .navbar-collapse {
+            padding-top: 1rem;
+        }
+
+        .container {
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+
+        footer {
+            padding: 1rem 0;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive adjustments */
+        @@media (min-width: 768px) {
+            .navbar-collapse {
+                padding-top: 0;
+            }
+
+            .container {
+                max-width: 90%;
+                padding-left: 15px;
+                padding-right: 15px;
+            }
+        }
+
+        @@media (min-width: 992px) {
+            .container {
+                max-width: 1200px;
+            }
+
+            .navbar-expand-sm .navbar-nav {
+                margin-left: auto;
+            }
+        }
+
+        /* Better spacing for mobile */
+        @@media (max-width: 767.98px) {
+            main {
+                padding-top: 0.5rem;
+            }
+
+            .navbar-brand {
+                font-size: 1.1rem;
+            }
+        }
+
+        .nav-link.active {
+            background-color: #e8f5e9;
+            color: brown !important;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-light bg-warning border-bottom shadow-sm mb-3">
+            <div class="container-fluid">
+                <!-- Логотип + ліве меню -->
+                <div class="d-flex align-items-center">
+                    <a class="navbar-brand fw-bold text-primary me-4" href="/">📚 Бібліотека</a>
+
+                    <ul class="navbar-nav flex-row">
+                        <li class="nav-item me-3">
+                            <a class="nav-link fw-bold text-black-50 @(currentController == "Books" ? "active" : "")"
+                               asp-controller="Books" asp-action="Index">📖 Книги</a>
+                        </li>
+                        <li class="nav-item me-3">
+                            <a class="nav-link fw-bold text-black-50 bi bi-person-circle @(currentController == "Authors" ? "active" : "")"
+                               asp-controller="Authors" asp-action="Index"> Автори</a>
+                        </li>
+                        <li class="nav-item me-3">
+                            <a class="nav-link fw-bold text-black-50 @(currentController == "BookCategories" ? "active" : "")"
+                               asp-controller="BookCategories" asp-action="Index">🏷 Жанри</a>
+                        </li>
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            <li class="nav-item me-3">
+                                <a class="nav-link fw-bold text-black-50" asp-controller="Dashboard" asp-action="Index">📚 Кабінет</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+
+                <!-- Кнопка для мобільного -->
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+                        aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Праве меню -->
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    <ul class="navbar-nav ms-auto">
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            <li class="nav-item">
+                                <span class="navbar-text text-muted me-3">👤 @User.Identity.Name</span>
+                            </li>
+                        }
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Account" asp-action="Register">📝 Реєстрація</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Account" asp-action="Login">🔐 Вхід</a>
+                        </li>
+                     @*    <li class="nav-item">
+                            <a class="nav-link" asp-controller="Account" asp-action="SignOut">Вийти</a>
+                        </li> *@
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+    <!-- Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+
+    <!-- Responsive navbar script -->
+    <script>
+        // Close mobile menu when clicking a link
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                const navbarToggler = document.querySelector('.navbar-toggler');
+                const navbarCollapse = document.querySelector('.navbar-collapse');
+                if (navbarCollapse.classList.contains('show')) {
+                    navbarToggler.click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
+
+

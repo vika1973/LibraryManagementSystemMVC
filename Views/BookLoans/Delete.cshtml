@@ -1,0 +1,61 @@
+﻿@model LibraryManagementSystemMVC.Models.BookLoan
+
+<style>
+
+    body {
+        background-image: url('/images/screen.jpg');
+        background-size: cover; /* обязательно для растяжения фона */
+        background-position: center;
+        background-repeat: no-repeat;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding: 0;
+    }
+
+    .card {
+        border: none;
+        border-radius: 12px;
+        background-color: #fffde7;
+    }
+
+    .card-header {
+        background-color: #fff3cd;
+        color: #5d4037;
+        font-weight: 600;
+        font-size: 1.25rem;
+    }
+
+    dt i {
+        color: #fbc02d;
+        margin-right: 6px;
+    }
+
+    .btn-danger {
+        transition: all 0.3s ease;
+    }
+
+        .btn-danger:hover {
+            background-color: #c82333;
+            border-color: #bd2130;
+        }
+
+    .btn-outline-secondary:hover {
+        background-color: #eeeeee;
+    }
+</style>
+
+<h2>Підтвердження видалення повернутої книги</h2>
+
+<div>
+    <h4>@Model.Book.Title</h4>
+    <p>Користувач: @Model.User.UserName</p>
+   @*  <p>Дата повернення: @(Model.ReturnDate.ToShortDateString() ?? "—")</p>    *@
+</div>
+
+<form asp-action="Delete" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="LoanId" />
+    <button type="submit" class="btn btn-danger">
+        <i class="bi bi-trash"></i> Видалити повернуту книгу
+    </button>
+</form>
